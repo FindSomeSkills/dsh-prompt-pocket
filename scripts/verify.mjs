@@ -25,7 +25,12 @@ for (const [label, script] of [
 console.log('[2/2] 检查打包内容…');
 try {
   const out = execFileSync('npm', ['pack', '--dry-run', '--json'], { encoding: 'utf8', shell: true });
-  const files = JSON.parse(out)[0].files.map((f) => f.path);
+  // npm 12 returns an object keyed by package name; older npm returns an array.
+  // Accept both so this gate checks the tarball instead of failing on npm's CLI format.
+  const parsed = JSON.parse(out);
+  const pack = Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0];
+  if (!pack || !Array.isArray(pack.files)) throw new Error('npm pack returned no file list');
+  const files = pack.files.map((f) => f.path);
   const need = [
     'index.js',
     'client.js',
