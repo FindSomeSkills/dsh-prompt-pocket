@@ -31,6 +31,8 @@ window.__ModuleLoader__.load({
       fail: '操作失败',
       saveEmpty: '没有可存的内容',
       saving: '存…',
+      saveDraft: '存当前输入',
+      saveDraftTitle: '把输入框里的草稿存进来（Ctrl+Shift+S）',
       count: '{n} 条',
       saveReply: '存为提示词',
       moveToGlobal: '移到通用',
@@ -79,6 +81,8 @@ window.__ModuleLoader__.load({
       fail: 'That did not work',
       saveEmpty: 'Nothing to save',
       saving: 'Saving…',
+      saveDraft: 'Save current input',
+      saveDraftTitle: 'Save the draft in the composer (Ctrl+Shift+S)',
       count: '{n} saved',
       saveReply: 'Save as prompt',
       moveToGlobal: 'Move to General',
@@ -220,6 +224,7 @@ window.__ModuleLoader__.load({
       const [q, setQ] = useState('');
       const [data, setData] = useState({ entries: [], counts: { global: 0, workspace: 0 }, total: 0 });
       const [flash, setFlash] = useState(null);
+      const [saving, setSaving] = useState(false);
       const [polish, setPolish] = useState(null);
       const [active, setActive] = useState(0);
       const searchRef = useRef(null);
@@ -264,41 +269,47 @@ window.__ModuleLoader__.load({
 
       const save = useCallback(
         async (opts) => {
+          if (saving) return;
           const selection = String(window.getSelection ? window.getSelection().toString() : '').trim();
           const text = (opts && opts.text) || selection || String(draft || '').trim();
           if (!text) {
             setFlash({ text: t('saveEmpty'), until: Date.now() + 2000 });
             return;
           }
+          setSaving(true);
           const remembered = readScope();
           const wantScope = (opts && opts.scope) || (workspaceId ? remembered === 'global' || scope === 'global' ? 'global' : 'workspace' : 'global');
-          const r = await api('/mutate', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({
-              op: 'save',
-              title: deriveTitle(text),
-              text,
-              scope: (opts && opts.scope) || wantScope,
-              workspaceId,
-              source: selection ? 'selection' : 'draft',
-            }),
-          });
-          if (r.ok && r.json && r.json.entry) {
-            setLastId(r.json.entry.id);
-            setFlash({
-              text: t('saved').replace('{scope}', wantScope === 'workspace' ? t('savedWorkspace') : t('savedGlobal')),
-              until: Date.now() + 6000,
-              moveable: wantScope === 'workspace',
-              polishId: r.json.entry.id,
+          try {
+            const r = await api('/mutate', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                op: 'save',
+                title: deriveTitle(text),
+                text,
+                scope: (opts && opts.scope) || wantScope,
+                workspaceId,
+                source: selection ? 'selection' : 'draft',
+              }),
             });
-            if (r.json.entries) setData(r.json);
-            else load();
-          } else {
-            setFlash({ text: t('fail'), until: Date.now() + 2000 });
+            if (r.ok && r.json && r.json.entry) {
+              setLastId(r.json.entry.id);
+              setFlash({
+                text: t('saved').replace('{scope}', wantScope === 'workspace' ? t('savedWorkspace') : t('savedGlobal')),
+                until: Date.now() + 6000,
+                moveable: wantScope === 'workspace',
+                polishId: r.json.entry.id,
+              });
+              if (r.json.entries) setData(r.json);
+              else load();
+            } else {
+              setFlash({ text: t('fail'), until: Date.now() + 2000 });
+            }
+          } finally {
+            setSaving(false);
           }
         },
-        [draft, workspaceId, load, t, scope]
+        [draft, workspaceId, load, t, scope, saving]
       );
 
       const moveToGlobal = useCallback(async () => {
@@ -458,10 +469,11 @@ window.__ModuleLoader__.load({
         const onKey = (ev) => {
           if (!ev.ctrlKey || !ev.shiftKey || ev.altKey || ev.metaKey) return;
           const k = String(ev.key || '').toLowerCase();
-          if (k === 's') {
+          const code = String(ev.code || '');
+          if (k === 's' || code === 'KeyS') {
             ev.preventDefault();
             save();
-          } else if (k === 'p') {
+          } else if (k === 'p' || code === 'KeyP') {
             ev.preventDefault();
             remember();
             setOpen((v) => !v);
@@ -719,6 +731,28 @@ window.__ModuleLoader__.load({
             t('title')
           ),
           h('span', { style: { flex: 1 } }),
+          h(
+            'button',
+            {
+              type: 'button',
+              'data-dsh-prompt-stash': 'save',
+              disabled: saving,
+              title: t('saveDraftTitle'),
+              onMouseDown: (ev) => ev.preventDefault(),
+              onClick: () => save(),
+              style: {
+                ...btnStyle,
+                padding: '2px 7px',
+                borderRadius: 5,
+                border: '1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.35))',
+                color: 'var(--dsw-alias-brand-primary, #4aa3ff)',
+                background: 'transparent',
+                opacity: saving ? 0.5 : 1,
+                whiteSpace: 'nowrap',
+              },
+            },
+            saving ? t('saving') : t('saveDraft')
+          ),
           h('span', { style: { fontSize: 11, color: 'var(--dsw-alias-label-secondary, #888)' } }, t('count').replace('{n}', String(scopeCount)))
         ),
         h(

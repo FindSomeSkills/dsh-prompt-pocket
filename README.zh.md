@@ -90,6 +90,7 @@ dsh plugin --profile web add .
 | 要做什么 | 怎么做 |
 | --- | --- |
 | 存选中内容或整段草稿 | `Ctrl+Shift+S` |
+| 不开快捷键存草稿 | 面板顶部的「存当前输入」 |
 | 开 / 关面板 | `Ctrl+Shift+P`，或点圆点 |
 | 挪圆点 | 按住拖；位置按浏览器记住 |
 | 插到光标处 | `Enter`，或直接点那一行 |
@@ -137,6 +138,8 @@ node -e "fetch('https://registry.npmjs.org/dsh-prompt-pocket/latest').then(r=>r.
 ## 运行要求
 
 DeepSeek Harness `>= 0.2.0-rc.1`，Web profile——口袋渲染在输入框里。Windows、macOS、Linux 跑同一份代码；界面语言跟随 DSH 的设置。桌面客户端没验证过。
+
+已在最新 1214 版本上验证：DSH 0.3.0-rc.2（2026-12-14）。输入框插槽没有变化。
 
 ## 链接
 

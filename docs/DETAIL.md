@@ -25,7 +25,7 @@ Workspace scoping is by workspace, not by session: sessions get archived and for
 
 ## Using one
 
-Click the dot (or `Ctrl+Shift+P`). Type to filter, `Enter` inserts at the caret, `Alt+Enter` replaces the whole draft.
+Click the dot (or `Ctrl+Shift+P`). `Save current input` at the top of the panel saves the composer draft without leaving the panel; `Ctrl+Shift+S` does the same without opening it. Type to filter, `Enter` inserts at the caret, `Alt+Enter` replaces the whole draft.
 
 **The insert is one undo step and does not touch the rest of the draft.** It goes through the composer's revision-guarded insert, so a quote chip or an attachment you already had stays where it is.
 
@@ -64,5 +64,4 @@ Two ways, one file format.
 **Through a private git repository.** Set the remote in the panel; the host initialises the repository inside `$DSH_HOME/dsh-prompt-stash`, commits after each change and pushes, then merges the remote branch on launch, whenever the panel opens after a stale gap, and every five minutes. Prompts are stored as **one file per entry**, so a merge keeps both sides rather than corrupting a single JSON document. Identity is the repository credential — the plugin never stores a token, and it asks GitHub whether the repository is public before enabling sync, refusing if it is.
 
 **By hand.** Export writes one JSON file with every entry; import reads it and merges by id — a newer `updatedAt` replaces the local copy, an older one is skipped, invalid entries are counted and ignored, and neither path deletes a local prompt.
-
 

@@ -90,6 +90,7 @@ dsh plugin --profile web add .
 | Action | How |
 | --- | --- |
 | Save the selection or the draft | `Ctrl+Shift+S` |
+| Save the draft without the shortcut | `Save current input` at the top of the panel |
 | Open or close the pocket | `Ctrl+Shift+P`, or click the dot |
 | Move the dot | Drag it; the position is remembered per browser |
 | Insert a prompt at the caret | `Enter`, or click the row |
@@ -137,6 +138,8 @@ Needs registry.npmjs.org. If anything fails, stop and show me the exact error.
 ## Requirements
 
 DeepSeek Harness `>= 0.2.0-rc.1` and a Web profile — the pocket renders inside the composer. Windows, macOS and Linux run the same code; the interface language follows the DSH setting. The desktop client is untested.
+
+Verified on the latest 1214 release: DSH 0.3.0-rc.2 (2026-12-14). The composer slots are unchanged.
 
 ## Links
 
