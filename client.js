@@ -33,6 +33,7 @@ window.__ModuleLoader__.load({
       saving: '存…',
       saveDraft: '存当前输入',
       saveDraftTitle: '把输入框里的草稿存进来（Ctrl+Shift+S）',
+      saveHint: 'Ctrl+Shift+S 存当前输入',
       count: '{n} 条',
       saveReply: '存为提示词',
       moveToGlobal: '移到通用',
@@ -83,6 +84,7 @@ window.__ModuleLoader__.load({
       saving: 'Saving…',
       saveDraft: 'Save current input',
       saveDraftTitle: 'Save the draft in the composer (Ctrl+Shift+S)',
+      saveHint: 'Ctrl+Shift+S saves the draft',
       count: '{n} saved',
       saveReply: 'Save as prompt',
       moveToGlobal: 'Move to General',
@@ -760,6 +762,19 @@ window.__ModuleLoader__.load({
           { style: { display: 'flex', gap: 4, padding: '0 10px 6px' } },
           workspaceId ? tabBtn(t('tabWorkspace'), scope === 'workspace', () => pick('workspace'), btnStyle) : null,
           tabBtn(t('tabGlobal'), scope === 'global', () => pick('global'), btnStyle)
+        ),
+        h(
+          'div',
+          {
+            'data-dsh-prompt-stash': 'save-hint',
+            style: {
+              padding: '0 10px 6px',
+              fontSize: 12,
+              color: 'var(--dsw-alias-label-secondary, #999)',
+              whiteSpace: 'nowrap',
+            },
+          },
+          t('saveHint')
         ),
         h('input', {
           ref: searchRef,
